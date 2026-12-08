@@ -6,6 +6,7 @@ import { SEASON, currentWeek, weekLabel } from '../lib/nfl';
 import GameCard from './GameCard';
 import PasswordModal from './PasswordModal';
 import Season from './Season';
+import Insights from './Insights';
 
 function readPref(key, fallback) {
   try {
@@ -122,6 +123,7 @@ export default function Board({ player }) {
     setIdx(i >= 0 ? i : 0);
   }, [board, games, week]);
 
+  const onGames = mode === 'one' || mode === 'week';
   const safeIdx = Math.min(idx, Math.max(0, games.length - 1));
   const lockedUnrevealed = games.filter((g) => {
     const mine = g.guesses.find((x) => x.is_me);
@@ -180,7 +182,7 @@ export default function Board({ player }) {
       </header>
 
       <div className="controls">
-        <div className="seg">
+        <div className="seg tabs">
           <button className={mode === 'one' ? 'on' : ''} onClick={() => changeMode('one')}>
             Game by game
           </button>
@@ -189,6 +191,9 @@ export default function Board({ player }) {
           </button>
           <button className={mode === 'season' ? 'on' : ''} onClick={() => changeMode('season')}>
             Stats
+          </button>
+          <button className={mode === 'insights' ? 'on' : ''} onClick={() => changeMode('insights')}>
+            Insights
           </button>
         </div>
         <div className="status">
@@ -202,11 +207,13 @@ export default function Board({ player }) {
       {notice && <div className="notice">{notice}</div>}
       {loadErr && <div className="error pad">{loadErr}</div>}
 
-      {mode !== 'season' && !board && !loadErr && <div className="empty">Loading {weekLabel(week)}…</div>}
+      {onGames && !board && !loadErr && <div className="empty">Loading {weekLabel(week)}…</div>}
 
       {mode === 'season' && <Season week={week} />}
 
-      {mode !== 'season' && board && games.length === 0 && (
+      {mode === 'insights' && <Insights ctx={ctx} />}
+
+      {onGames && board && games.length === 0 && (
         <div className="empty">
           No games loaded for {weekLabel(week)} yet.
           <br />

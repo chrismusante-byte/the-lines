@@ -959,3 +959,137 @@ p {
 .bv-tag.T {
   color: #93a39b;
 }
+
+/* ---------- Insights ---------- */
+.seg.tabs button {
+  flex: 1 1 auto;
+  padding: 10px 5px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.ins-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+}
+.ins-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ins-col + .ins-col {
+  border-left: 1px solid var(--line);
+  padding-left: 12px;
+}
+.ins-rec,
+.ins-num {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.ins-rec {
+  font-size: 32px;
+  line-height: 1.1;
+}
+.ins-rec.good,
+.ins-num.good {
+  color: var(--green);
+}
+.ins-rec.bad,
+.ins-num.bad {
+  color: var(--red);
+}
+.ins-num.early {
+  color: var(--muted);
+}
+.ins-tip {
+  color: var(--accent);
+}
+.ins-grid {
+  display: grid;
+  gap: 8px 12px;
+  align-items: baseline;
+}
+.ins-top {
+  margin-top: 8px;
+}
+.ins-intro {
+  padding: 10px 2px 0;
+}
+.ins-intro h3,
+.ins-det h3 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 22px;
+}
+.ins-det {
+  display: block;
+}
+.ins-det > * + * {
+  margin-top: 12px;
+}
+.ins-det summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ins-det summary::-webkit-details-marker {
+  display: none;
+}
+.ins-det summary::after {
+  content: '▸';
+  color: var(--accent);
+}
+.ins-det[open] summary::after {
+  content: '▾';
+}
+.ins-bucket {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ins-bucket-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ins-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.ins-early {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line2);
+  color: var(--muted);
+}
+.ins-team {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ins-num,
+.ins-early {
+  white-space: nowrap;
+}
+.ins-line {
+  flex-wrap: wrap;
+  column-gap: 8px;
+  row-gap: 2px;
+}
+.ins-grid {
+  column-gap: 8px;
+}
+.ins-grid .ins-num {
+  font-size: 19px;
+}
