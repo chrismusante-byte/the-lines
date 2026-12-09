@@ -5,6 +5,7 @@ import { getBrowserClient } from '../lib/supabase';
 import { team, isDivisional, isConference } from '../lib/teams';
 import { fmtNum, fmtSpread, fmtSigned, atsLean, ouLean, gameResult } from '../lib/nfl';
 import Scouting from './Scouting';
+import EdgeStrip from './EdgeStrip';
 import { label } from '../lib/players';
 
 function kickoff(iso) {
@@ -275,7 +276,7 @@ function RevealedView({ game }) {
   );
 }
 
-export default function GameCard({ game, onChanged, compact, ctx }) {
+export default function GameCard({ game, onChanged, compact, ctx, ins, meId }) {
   const sb = getBrowserClient();
   const [skipArmed, setSkipArmed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -320,6 +321,8 @@ export default function GameCard({ game, onChanged, compact, ctx }) {
       </div>
 
       <Scouting ctx={ctx} game={game} defaultOpen={!compact && !showReveal} />
+
+      <EdgeStrip ins={ins} ctx={ctx} game={game} meId={meId} />
 
       {!showReveal && (
         <>

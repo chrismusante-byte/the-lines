@@ -1093,3 +1093,96 @@ p {
 .ins-grid .ins-num {
   font-size: 19px;
 }
+
+/* ---------- Your edge strip ---------- */
+.edge {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.edge-bar {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: none;
+  border: none;
+  padding: 10px 12px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--accent);
+  text-align: left;
+}
+.edge-bar::before {
+  content: '▸';
+  margin-right: 6px;
+}
+.edge.open .edge-bar::before {
+  content: '▾';
+}
+.edge-bar > span:first-child {
+  flex: 1;
+}
+.edge-count {
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+}
+.edge-bad {
+  color: var(--red);
+}
+.edge-good {
+  color: var(--green);
+}
+.edge-body {
+  padding: 0 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.edge-who {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.edge-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.edge-row.early {
+  opacity: 0.55;
+}
+.edge-icon {
+  width: 16px;
+  text-align: center;
+  font-weight: 700;
+}
+.edge-row.bad .edge-icon,
+.edge-row.bad .edge-rec {
+  color: var(--red);
+}
+.edge-row.good .edge-icon,
+.edge-row.good .edge-rec {
+  color: var(--green);
+}
+.edge-row.even .edge-icon {
+  color: var(--muted);
+}
+.edge-label {
+  flex: 1;
+  min-width: 0;
+}
+.edge-rec {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.edge-tip {
+  color: var(--accent);
+  border-top: 1px solid var(--line);
+  padding-top: 7px;
+}

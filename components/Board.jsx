@@ -7,6 +7,7 @@ import GameCard from './GameCard';
 import PasswordModal from './PasswordModal';
 import Season from './Season';
 import Insights from './Insights';
+import { buildInsights } from '../lib/insights';
 
 function readPref(key, fallback) {
   try {
@@ -45,6 +46,7 @@ export default function Board({ player }) {
   const [pwOpen, setPwOpen] = useState(false);
   const [revealAllBusy, setRevealAllBusy] = useState(false);
   const [ctx, setCtx] = useState(null);
+  const [seasonRows, setSeasonRows] = useState(null);
   const pickedStartFor = useRef(null);
 
   useEffect(() => {
@@ -98,6 +100,14 @@ export default function Board({ player }) {
       if (!error && data) setCtx(data);
     });
   }, [sb, week]);
+
+  // Past picks for the "Your edge" strip on each card (finished games only).
+  useEffect(() => {
+    sb.rpc('get_season_rows', { p_season: SEASON }).then(({ data, error }) => {
+      if (!error && data) setSeasonRows(data);
+    });
+  }, [sb, week]);
+  const ins = useMemo(() => (seasonRows && ctx ? buildInsights(seasonRows, ctx) : null), [seasonRows, ctx]);
 
   // Load on week change; pull fresh lines (server throttles to save API credits).
   useEffect(() => {
@@ -255,7 +265,7 @@ export default function Board({ player }) {
               ›
             </button>
           </div>
-          <GameCard key={games[safeIdx].id} game={games[safeIdx]} onChanged={loadBoard} ctx={ctx} />
+          <GameCard key={games[safeIdx].id} game={games[safeIdx]} onChanged={loadBoard} ctx={ctx} ins={ins} meId={player.id} />
           {safeIdx < games.length - 1 && (games[safeIdx].revealed || games[safeIdx].started) && (
             <button className="btn primary block next-game" onClick={() => setIdx(safeIdx + 1)}>
               Next game ›
@@ -267,7 +277,7 @@ export default function Board({ player }) {
       {board && games.length > 0 && mode === 'week' && (
         <div className="list">
           {games.map((g) => (
-            <GameCard key={g.id} game={g} onChanged={loadBoard} compact ctx={ctx} />
+            <GameCard key={g.id} game={g} onChanged={loadBoard} compact ctx={ctx} ins={ins} meId={player.id} />
           ))}
           <div className="spacer" />
         </div>
