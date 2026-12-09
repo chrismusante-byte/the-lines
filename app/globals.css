@@ -1186,3 +1186,19 @@ p {
   border-top: 1px solid var(--line);
   padding-top: 7px;
 }
+.edge-row {
+  flex-wrap: wrap;
+}
+.edge-why {
+  flex-basis: 100%;
+  padding-left: 24px;
+  color: var(--muted);
+  line-height: 1.35;
+  margin-bottom: 4px;
+}
+.edge-row.early .edge-why {
+  opacity: 0.9;
+}
+.edge-tipline {
+  color: var(--accent);
+}

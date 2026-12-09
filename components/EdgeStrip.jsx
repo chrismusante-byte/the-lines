@@ -50,6 +50,12 @@ export default function EdgeStrip({ ins, ctx, game, meId }) {
               <span className="edge-label">{i.label}</span>
               {i.early && <span className="ins-early">early</span>}
               <span className="edge-rec">{rec(i.rec)}</span>
+              {i.why && (
+                <div className="edge-why small">
+                  {i.why.text}
+                  <div className="edge-tipline">→ {i.why.tip}</div>
+                </div>
+              )}
             </div>
           ))}
           {view.leak && (
