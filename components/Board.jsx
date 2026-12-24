@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getBrowserClient } from '../lib/supabase';
-import { SEASON, currentWeek, weekLabel } from '../lib/nfl';
+import { SEASON, currentWeek, weekLabel, stepWeek, isPreseason } from '../lib/nfl';
 import GameCard from './GameCard';
 import PasswordModal from './PasswordModal';
 import Season from './Season';
 import Insights from './Insights';
+import SeasonPicks from './SeasonPicks';
 import { buildInsights } from '../lib/insights';
 
 function readPref(key, fallback) {
@@ -162,11 +163,11 @@ export default function Board({ player }) {
       <header className="topbar">
         <div className="brand-sm">THE LINES</div>
         <div className="weeknav">
-          <button className="icon-btn" aria-label="Previous week" onClick={() => setWeek((w) => Math.max(1, w - 1))}>
+          <button className="icon-btn" aria-label="Previous week" onClick={() => setWeek((w) => stepWeek(w, -1))}>
             ‹
           </button>
           <div className="weeklabel">{weekLabel(week)}</div>
-          <button className="icon-btn" aria-label="Next week" onClick={() => setWeek((w) => Math.min(23, w + 1))}>
+          <button className="icon-btn" aria-label="Next week" onClick={() => setWeek((w) => stepWeek(w, 1))}>
             ›
           </button>
         </div>
@@ -205,6 +206,9 @@ export default function Board({ player }) {
           <button className={mode === 'insights' ? 'on' : ''} onClick={() => changeMode('insights')}>
             Insights
           </button>
+          <button className={mode === 'picks' ? 'on' : ''} onClick={() => changeMode('picks')}>
+            Season picks
+          </button>
         </div>
         <div className="status">
           <span>Lines {timeAgo(meta?.lines_fetched_at)}</span>
@@ -222,6 +226,10 @@ export default function Board({ player }) {
       {mode === 'season' && <Season week={week} />}
 
       {mode === 'insights' && <Insights ctx={ctx} />}
+
+      {mode === 'picks' && <SeasonPicks ctx={ctx} />}
+
+      {onGames && isPreseason(week) && <div className="notice">Preseason: these picks are just for fun and never count in your overall stats.</div>}
 
       {onGames && board && games.length === 0 && (
         <div className="empty">

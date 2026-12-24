@@ -1202,3 +1202,123 @@ p {
 .edge-tipline {
   color: var(--accent);
 }
+
+/* ---------- Season picks ---------- */
+.season select,
+.season input[type='text'] {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+  padding: 9px 10px;
+  font-size: 16px;
+  min-width: 0;
+}
+.season select:focus,
+.season input[type='text']:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+.sp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding: 9px 0;
+  font-size: 15px;
+}
+.sp-row > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.sp-row > select,
+.sp-row > input {
+  width: 170px;
+}
+.scout .sp-row:first-of-type {
+  margin-top: 10px;
+}
+.sp-team,
+.sp-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sp-n {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 24px;
+  width: 30px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.sp-sum {
+  color: var(--accent);
+}
+.sp-flat {
+  margin: 0;
+}
+.sp-center {
+  text-align: center;
+}
+.sp-grid {
+  display: grid;
+  gap: 4px;
+  align-items: start;
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+}
+.sp-grid > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.sp-grid > span:first-child {
+  align-items: flex-start;
+  gap: 3px;
+}
+.sp-hd {
+  border-top: none;
+  font-size: 12px;
+  color: var(--muted);
+}
+.sp-pace {
+  white-space: nowrap;
+}
+.sp-yes,
+.sp-ans {
+  color: var(--green);
+}
+.sp-no {
+  color: var(--red);
+}
+.pill.no {
+  color: var(--red);
+  border-color: rgba(255, 107, 94, 0.4);
+}
+.sp-vegas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+.sp-vegas label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sp-vegas .chip {
+  width: 58px;
+}
+.sp-vegas input {
+  width: 100%;
+}
+.sp-answer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 6px;
+}

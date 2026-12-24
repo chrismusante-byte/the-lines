@@ -3,6 +3,8 @@ import { SUPABASE_URL, SUPABASE_KEY } from '../../../lib/supabase';
 import { refreshLines, refreshScores } from '../../../lib/odds';
 import { refreshContext } from '../../../lib/context';
 import { runBotsJob } from '../../../lib/botjob';
+import { runSeasonBots } from '../../../lib/seasonbots';
+import { SEASON } from '../../../lib/nfl';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 120;
@@ -47,6 +49,7 @@ export async function POST(req) {
         upsertResults: (rows) => sb.rpc('cron_upsert_results', { p_secret: secret, p_rows: rows }),
         setInjuries: (rows) => sb.rpc('cron_set_injuries', { p_secret: secret, p_rows: rows }),
         setForecasts: (rows) => sb.rpc('cron_set_forecasts', { p_secret: secret, p_rows: rows }),
+        setSeeds: (season, seeds) => sb.rpc('cron_set_seeds', { p_secret: secret, p_season: season, p_seeds: seeds }),
         upcomingOutdoor: () => sb.rpc('cron_upcoming_outdoor', { p_secret: secret }),
       };
       try {
@@ -74,6 +77,21 @@ export async function POST(req) {
         await ops.record('bots', !msg.startsWith('error'), msg);
       }
     } else out.bots = 'skipped';
+  }
+  // Season picks from the AI players, once a year before Week 1.
+  if (kinds.includes('season_bots')) {
+    const { data: due } = await ops.claim('season_bots', 50);
+    if (due) {
+      let r;
+      try {
+        r = await runSeasonBots(sb, secret, (process.env.ANTHROPIC_API_KEY || '').trim(), SEASON);
+      } catch (e) {
+        r = { status: `error season bots: ${e.message}` };
+      }
+      out.season_bots = r.status;
+      console.log('[cron] season bots:', r.status);
+      await ops.record('season_bots', !r.status.startsWith('error'), r.status);
+    } else out.season_bots = 'skipped';
   }
   return Response.json(out);
 }

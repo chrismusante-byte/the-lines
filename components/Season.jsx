@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getBrowserClient } from '../lib/supabase';
-import { SEASON, weekLabel, fmtNum, fmtSpread } from '../lib/nfl';
+import { SEASON, FIRST_SEASON, weekLabel, isPreseason, fmtNum, fmtSpread } from '../lib/nfl';
 import { team } from '../lib/teams';
 import { aggregate, rankBy, pct, groupByGame } from '../lib/stats';
 import { buildWeekly } from '../lib/charts';
@@ -103,13 +103,16 @@ export default function Season({ week }) {
   const sb = getBrowserClient();
   const [rows, setRows] = useState(null);
   const [err, setErr] = useState('');
-  const [scope, setScope] = useState('season');
+  const [scope, setScope] = useState(isPreseason(week) ? 'pre' : 'season');
+  const [season, setSeason] = useState(SEASON);
+  const [preRows, setPreRows] = useState([]);
   const [seasonGames, setSeasonGames] = useState(null);
 
   const load = useCallback(async () => {
-    const [{ data, error }, sg] = await Promise.all([
-      sb.rpc('get_season_rows', { p_season: SEASON }),
-      sb.rpc('get_season_games', { p_season: SEASON }),
+    const [{ data, error }, sg, pre] = await Promise.all([
+      sb.rpc('get_season_rows', { p_season: season }),
+      sb.rpc('get_season_games', { p_season: season }),
+      sb.rpc('get_preseason_rows', { p_season: season }),
     ]);
     if (error) setErr(error.message);
     else {
@@ -117,15 +120,16 @@ export default function Season({ week }) {
       setRows(data || []);
     }
     if (!sg.error) setSeasonGames(sg.data);
-  }, [sb]);
+    setPreRows(pre.error ? [] : pre.data || []);
+  }, [sb, season]);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  const filtered = useMemo(() => (rows || []).filter((r) => scope === 'season' || r.week === week), [rows, scope, week]);
+  const filtered = useMemo(() => (scope === 'pre' ? preRows : (rows || []).filter((r) => scope === 'season' || r.week === week)), [rows, preRows, scope, week]);
   const players = useMemo(() => aggregate(filtered), [filtered]);
-  const weekly = useMemo(() => buildWeekly(seasonGames, rows), [seasonGames, rows]);
+  const weekly = useMemo(() => buildWeekly(seasonGames, rows, season), [seasonGames, rows, season]);
 
   if (err) return <div className="error pad">{err}</div>;
   if (!rows) return <div className="empty">Loading stats…</div>;
@@ -143,22 +147,41 @@ export default function Season({ week }) {
 
   return (
     <div className="season">
+      {SEASON > FIRST_SEASON && (
+        <select aria-label="Season" value={season} onChange={(e) => setSeason(Number(e.target.value))}>
+          {Array.from({ length: SEASON - FIRST_SEASON + 1 }, (_, i) => SEASON - i).map((y) => (
+            <option key={y} value={y}>{y} season</option>
+          ))}
+        </select>
+      )}
       <div className="seg">
         <button className={scope === 'season' ? 'on' : ''} onClick={() => setScope('season')}>
           Season to date
         </button>
-        <button className={scope === 'week' ? 'on' : ''} onClick={() => setScope('week')}>
-          {weekLabel(week)}
-        </button>
+        {!isPreseason(week) && (
+          <button className={scope === 'week' ? 'on' : ''} onClick={() => setScope('week')}>
+            {weekLabel(week)}
+          </button>
+        )}
+        {(preRows.length > 0 || isPreseason(week)) && (
+          <button className={scope === 'pre' ? 'on' : ''} onClick={() => setScope('pre')}>
+            Preseason
+          </button>
+        )}
       </div>
 
-      <Charts weekly={weekly} scope={scope} week={week} />
-
-      <VsJoe rows={rows} scope={scope} week={week} />
+      {scope === 'pre' ? (
+        <div className="muted small">Preseason only. None of this counts in your season stats.</div>
+      ) : (
+        <>
+          <Charts weekly={weekly} scope={scope} week={week} />
+          <VsJoe rows={rows} scope={scope} week={week} season={season} />
+        </>
+      )}
 
       {filtered.length === 0 ? (
         <div className="empty">
-          No graded games {scope === 'week' ? `for ${weekLabel(week)}` : 'yet'}.
+          No graded games {scope === 'week' ? `for ${weekLabel(week)}` : scope === 'pre' ? 'from the preseason yet' : 'yet'}.
           <br />
           Stats show up once a game kicks off.
         </div>
@@ -288,7 +311,7 @@ export default function Season({ week }) {
             )}
           </section>
 
-          {scope === 'week' && <GameLog rows={filtered} />}
+          {(scope === 'week' || scope === 'pre') && <GameLog rows={filtered} />}
         </>
       )}
     </div>

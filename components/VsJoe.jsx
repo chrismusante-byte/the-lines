@@ -17,13 +17,13 @@ function Chip({ g }) {
 }
 
 // "vs. Joe" board: Joe Fortenbaugh's real picks, graded at his number. Separate from the weekly strips.
-export default function VsJoe({ rows, scope, week }) {
+export default function VsJoe({ rows, scope, week, season = SEASON }) {
   const sb = getBrowserClient();
   const [picks, setPicks] = useState(null);
 
   useEffect(() => {
-    sb.rpc('get_joe_picks', { p_season: SEASON }).then(({ data, error }) => setPicks(error ? [] : data || []));
-  }, [sb]);
+    sb.rpc('get_joe_picks', { p_season: season }).then(({ data, error }) => setPicks(error ? [] : data || []));
+  }, [sb, season]);
 
   const scoped = useMemo(() => (picks || []).filter((p) => scope === 'season' || p.week === week), [picks, scope, week]);
   const scopedRows = useMemo(() => (rows || []).filter((r) => scope === 'season' || r.week === week), [rows, scope, week]);
