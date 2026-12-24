@@ -286,7 +286,7 @@ function Results({ data, ctx, reload }) {
   })();
   const byMiss = scored.filter((p) => p.s.avgMiss !== null).sort((a, b) => a.s.avgMiss - b.s.avgMiss);
   const byRight = [...scored].sort((a, b) => b.s.right - a.s.right);
-  const cols = { gridTemplateColumns: `minmax(0, 1.5fr) repeat(${shown.length + 1}, minmax(0, 1fr))` };
+  const cols = { gridTemplateColumns: `minmax(0, 1.3fr) repeat(${shown.length + 1}, minmax(0, 1fr))` };
   const started = ALL_TEAMS.some((t) => rec[t].gp);
 
   return (
@@ -344,7 +344,7 @@ function Results({ data, ctx, reload }) {
             <summary>{d}</summary>
             <div className="sp-grid sp-hd" style={cols}>
               <span />
-              {shown.map((p) => <span key={p.id}>{short(p)}</span>)}
+              {shown.map((p) => <span key={p.id}>{p.name.replace('AI ', '')}</span>)}
               <span>Vegas</span>
             </div>
             {teamsIn(d).map((t) => {
@@ -355,7 +355,8 @@ function Results({ data, ctx, reload }) {
                 <div key={t} className="sp-grid" style={cols}>
                   <span>
                     <Chip name={t} />
-                    <span className="muted tiny sp-pace">{r.gp ? `${r.w}-${r.l}${r.t ? `-${r.t}` : ''}${done ? '' : `, pace ${pace.toFixed(1)}`}` : ''}</span>
+                    <span className="muted tiny sp-pace">{r.gp ? `${r.w}-${r.l}${r.t ? `-${r.t}` : ''}` : ''}</span>
+                    {r.gp > 0 && !done && <span className="muted tiny sp-pace">pace {pace.toFixed(1)}</span>}
                   </span>
                   {shown.map((p) => {
                     const g = p.picks[`win:${t}`];

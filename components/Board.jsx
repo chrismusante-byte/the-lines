@@ -207,7 +207,7 @@ export default function Board({ player }) {
             Insights
           </button>
           <button className={mode === 'picks' ? 'on' : ''} onClick={() => changeMode('picks')}>
-            Season picks
+            Futures
           </button>
         </div>
         <div className="status">
