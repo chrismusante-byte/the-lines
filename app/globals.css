@@ -961,10 +961,13 @@ p {
 }
 
 /* ---------- Insights ---------- */
+.seg.tabs {
+  gap: 0;
+}
 .seg.tabs button {
   flex: 1 1 auto;
-  padding: 10px 5px;
-  font-size: 14px;
+  padding: 10px 3px;
+  font-size: 13.5px;
   white-space: nowrap;
 }
 .ins-cols {
